@@ -1,5 +1,6 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Order {
     private int id;
@@ -12,13 +13,18 @@ public class Order {
     }
 
     public int getId() { return id; }
-    public void setId(int id) { this.id = id; }
     public Shopper getShopper() { return shopper; }
     public void setShopper(Shopper shopper) { this.shopper = shopper; }
-    public List<Product> getProducts() { return products; }
-    public void setProducts(List<Product> products) { this.products = products; }
+    public List<Product> getProducts() { return new ArrayList<>(products); }
 
-    public void addProduct(Product product) { products.add(product); }
+    public void addProduct(Product product) {
+        if (product.isAvailable()) {
+            products.add(product);
+            product.setStockQuantity(product.getStockQuantity() - 1);
+        } else {
+            System.out.println(product.getName() + " is out of stock");
+        }
+    }
 
     public double getTotal() {
         double total = 0;
@@ -30,7 +36,23 @@ public class Order {
 
     @Override
     public String toString() {
-        return "Order #" + id + " by " + shopper.getName()
-                + ": " + products + ", total: " + getTotal() + " KZT";
+        String result = "Order #" + id + " by " + shopper.getName() + ":";
+        for (Product p : products) {
+            result += "\n  - " + p.getName() + " (" + p.getPrice() + " KZT)";
+        }
+        return result + "\n  Total: " + getTotal() + " KZT";
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (!(o instanceof Order)) return false;
+        Order other = (Order) o;
+        return id == other.id;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id);
     }
 }
